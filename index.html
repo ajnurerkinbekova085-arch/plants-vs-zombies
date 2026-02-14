@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>PvZ Lite</title>
+<style>
+body {
+    margin:0;
+}
+
+.box {
+    width:100%;
+    height:900px;
+    background-image:url("game.png"); /* фон огород */
+    background-size:cover;
+    position:relative;
+}
+
+/* Горохи */
+.shooter {
+    width:80px;
+    position:absolute;
+        left: 491px; /* стартовая позиция горохов */
+}
+
+/* Зомби */
+.zombie {
+    width:80px;
+    position:absolute;
+    cursor:pointer;
+}
+
+/* Счёт */
+.score {
+    position:absolute;
+    left:50%;
+    top:20px;
+    transform:translateX(-50%);
+    font-size:28px;
+    color:white;
+}
+</style>
+</head>
+<body>
+<div class="box">
+
+<h5 class="score">Очки: 0</h5>
+
+<!-- ГОРОХИ -->
+<img class="shooter" src="peashooter.png" style="top:150px">
+<img class="shooter" src="peashooter.png" style="top:300px">
+<img class="shooter" src="peashooter.png" style="top:450px">
+<img class="shooter" src="peashooter.png" style="top:600px">
+<img class="shooter" src="peashooter.png" style="top:750px">
+
+<!-- ЗОМБИ -->
+<img class="zombie" src="zombie1.png" style="top:150px">
+<img class="zombie" src="zombie2.png" style="top:300px">
+<img class="zombie" src="zombie3.png" style="top:450px">
+<img class="zombie" src="zombie4.png" style="top:600px">
+<img class="zombie" src="zombie5.png" style="top:750px">
+
+</div>
+
+<script>
+let zombies = document.querySelectorAll(".zombie");
+let shooters = document.querySelectorAll(".shooter");
+let scoreText = document.querySelector(".score");
+
+let step = 120;
+let score = 0;
+let eaten = 0;
+
+zombies.forEach((zombie, i) => {
+    zombie.dataset.index = i;
+    zombie.style.left = "1250px";
+});
+
+zombies.forEach(zombie => {
+    zombie.addEventListener("click", () => {
+
+        let i = parseInt(zombie.dataset.index);
+        if (zombie.dataset.stop) return;
+
+        let zombieLeft = parseInt(zombie.style.left);
+        zombieLeft -= step;
+        zombie.style.left = zombieLeft + "px";
+
+        
+        let shooterLeft = parseInt(
+            window.getComputedStyle(shooters[i]).left
+        );
+
+        if (zombieLeft <= shooterLeft) {
+
+            shooters[i].style.display = "none";
+            zombie.style.left = shooterLeft + "px";
+            zombie.dataset.stop = "true";
+
+            score += 10;
+            eaten++;
+            scoreText.innerHTML = "Очки: " + score;
+
+            if (eaten === 2) alert("Ты скоро проиграешь ");
+
+            if (eaten === shooters.length) {
+                zombies.forEach(z => z.style.display = "none");
+                scoreText.innerHTML = "Все горохи съедены!";
+            }
+        }
+    });
+});
+</script>
+
+</body>
+</html>
